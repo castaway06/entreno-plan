@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"name": "hombro-datos",
+			"path": "../hombro-datos"
+		}
+	],
+	"settings": {}
+}
