@@ -497,6 +497,179 @@ textarea {
     color: var(--azul);
 }
 
+/* ---------- menú de secciones ---------- */
+#menu {
+    display: flex;
+    gap: 6px;
+    max-width: 760px;
+    margin: 6px auto 0;
+    padding: 0 16px;
+}
+#menu[hidden] {
+    display: none;
+}
+#menu a {
+    flex: 1;
+    text-align: center;
+    padding: 8px 4px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--claro);
+    color: var(--azul);
+    font-size: 14px;
+    text-decoration: none;
+}
+#menu a.activa {
+    background: var(--azul);
+    border-color: var(--azul);
+    color: #fff;
+    font-weight: bold;
+}
+
+/* ---------- catálogo de ejercicios y editor de sesiones ---------- */
+.detalle {
+    font-size: 13px;
+    color: #555;
+}
+.barra-lista {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0;
+}
+.barra-lista input,
+.dialogo input[type='search'],
+.dialogo textarea,
+.campos input,
+.campos textarea,
+.uso .u-nota {
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font: inherit;
+    font-size: 16px;
+}
+.barra-lista input {
+    flex: 1;
+    min-width: 0;
+}
+.opcion {
+    display: block;
+    font-size: 13px;
+    margin: 4px 0 10px;
+}
+.elemento {
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+}
+.elemento.archivado {
+    background: #f7f7f7;
+    color: #666;
+}
+.elemento p {
+    margin: 2px 0;
+}
+.botones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+.archivadas {
+    margin-top: 16px;
+}
+.archivadas summary {
+    font-size: 14px;
+    color: var(--azul);
+    cursor: pointer;
+    margin-bottom: 8px;
+}
+.campos {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.campos.columna {
+    flex-direction: column;
+}
+.campos.columna label {
+    flex: none;
+}
+.campos label {
+    display: block;
+    flex: 1 1 100px;
+    font-size: 13px;
+    color: #333;
+}
+.campos input,
+.campos textarea {
+    display: block;
+    width: 100%;
+    margin-top: 3px;
+}
+.bloque-editor {
+    border: 1px solid #9db7d1;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 14px 0;
+    background: var(--claro);
+}
+.uso {
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: #fff;
+    padding: 8px 10px;
+    margin: 10px 0;
+}
+.uso h4 small {
+    font-weight: normal;
+    color: #777;
+}
+.uso .u-nota {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+}
+.mover {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+.btn.mini {
+    min-width: 40px;
+    height: 36px;
+    padding: 0 10px;
+}
+.btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+.opcion-ejercicio {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+#ee-buscar {
+    width: 100%;
+    margin-bottom: 8px;
+}
+#ee-lista {
+    max-height: 50vh;
+    overflow: auto;
+}
+.dialogo textarea {
+    width: 100%;
+}
+
 /* ---------- reproductor de vídeo ---------- */
 #reproductor {
     position: fixed;
@@ -596,7 +769,8 @@ body.con-reproductor main {
     h1 {
         font-size: 18px;
     }
-    #estado {
+    #estado,
+    #menu {
         padding: 0 12px;
     }
     .aviso {

@@ -22,3 +22,14 @@ export function nuevoId(fecha) {
     const azar = Math.random().toString(36).slice(2, 6);
     return `e-${fecha.replaceAll('-', '')}-${azar}`;
 }
+
+/** Identificador legible a partir de un nombre: "Remo con banda" -> "remo-con-banda". */
+export function hacerSlug(texto, maximo = 45) {
+    const sinAcentos = texto.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    let slug = sinAcentos
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    if (slug.length > maximo) slug = slug.slice(0, maximo).replace(/-[^-]*$/, '');
+    return slug || 'sin-nombre';
+}

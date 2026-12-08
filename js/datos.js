@@ -1,7 +1,7 @@
 // Los datos de la aplicación y su sincronización con el repositorio privado.
 //
-//   ejercicios.json      catálogo de ejercicios            (de momento solo lectura en la app)
-//   sesiones.json        sesiones con bloques y ejercicios (de momento solo lectura en la app)
+//   ejercicios.json      catálogo de ejercicios
+//   sesiones.json        sesiones con bloques y ejercicios
 //   registro-AAAA.json   planificación e histórico de cada año
 
 import * as gh from './github.js';
@@ -70,6 +70,23 @@ function fusionarRegistros(local, remoto) {
     return { ...local, entradas: ordenarEntradas([...porId.values()]) };
 }
 
+/**
+ * Dos copias del catálogo o de las sesiones: de cada elemento gana el modificado más
+ * recientemente. Lo eliminado se apunta en `eliminados` para que no reaparezca al fusionar.
+ */
+function fusionarColeccion(clave) {
+    return (local, remoto) => {
+        const eliminados = new Set([...(local.eliminados ?? []), ...(remoto.eliminados ?? [])]);
+        const porId = new Map(remoto[clave].map((x) => [x.id, x]));
+        for (const elemento of local[clave]) {
+            const otro = porId.get(elemento.id);
+            if (!otro || (elemento.mod ?? '') >= (otro.mod ?? '')) porId.set(elemento.id, elemento);
+        }
+        eliminados.forEach((id) => porId.delete(id));
+        return { ...local, [clave]: [...porId.values()], eliminados: [...eliminados] };
+    };
+}
+
 function ordenarEntradas(entradas) {
     return entradas.sort(
         (a, b) => a.fecha.localeCompare(b.fecha) || a.creada.localeCompare(b.creada),
@@ -83,6 +100,7 @@ export const catalogo = new Fichero({
     nombre: 'Catálogo',
     obligatorio: true,
     validar: validarCatalogo,
+    fusionar: fusionarColeccion('ejercicios'),
 });
 
 export const sesiones = new Fichero({
@@ -90,6 +108,7 @@ export const sesiones = new Fichero({
     nombre: 'Sesiones',
     obligatorio: true,
     validar: validarSesiones,
+    fusionar: fusionarColeccion('sesiones'),
 });
 
 const registros = new Map(); // año -> Fichero
@@ -197,6 +216,48 @@ function registrarCambio(registro, cambiaLaPantalla = false) {
     if (cambiaLaPantalla) eventos.dispatchEvent(new Event('cambio'));
     clearTimeout(temporizador);
     temporizador = setTimeout(sincronizar, 2500);
+}
+
+/**
+ * Aplica un cambio al catálogo o a las sesiones: cambio(datos) lo modifica.
+ * `estructural`: el cambio altera lo que se ve en pantalla (añadir, quitar, mover…) y hay que
+ * redibujar; si es solo escribir en un campo, la pantalla ya está al día.
+ */
+export function modificarCatalogo(cambio, estructural = true) {
+    cambio(catalogo.datos);
+    registrarCambio(catalogo, estructural);
+}
+
+export function modificarSesiones(cambio, estructural = true) {
+    cambio(sesiones.datos);
+    registrarCambio(sesiones, estructural);
+}
+
+/** Entradas planificadas de una sesión que aún no se han abierto (solo en los años cargados). */
+export function entradasSinAbrirDe(sesionId) {
+    const encontradas = [];
+    for (const registro of registros.values()) {
+        for (const entrada of registro.obtener().entradas) {
+            const sinAbrir = !entrada.copia && entrada.estado === 'planificada';
+            if (entrada.sesion === sesionId && !entrada.eliminada && sinAbrir) {
+                encontradas.push({ registro, entrada });
+            }
+        }
+    }
+    return encontradas;
+}
+
+/** Quita del día las entradas sin abrir de una sesión (al eliminarla). Devuelve cuántas. */
+export function quitarEntradasSinAbrir(sesionId) {
+    const afectadas = entradasSinAbrirDe(sesionId);
+    for (const { entrada } of afectadas) {
+        entrada.eliminada = true;
+        entrada.mod = ahora();
+    }
+    for (const registro of new Set(afectadas.map((a) => a.registro))) {
+        registrarCambio(registro, true);
+    }
+    return afectadas.length;
 }
 
 /** Añade una sesión a un día. Devuelve la entrada creada. */

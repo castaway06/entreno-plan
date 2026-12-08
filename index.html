@@ -16,7 +16,7 @@
     </head>
     <body>
         <header>
-            <h1>Mi plan de entrenamiento v.2</h1>
+            <h1>Mi plan de entrenamiento</h1>
             <details>
                 <summary>Información</summary>
                 <p>Tus ejercicios, sesiones y el registro de lo que haces se guardan en tu repositorio privado de GitHub.</p>
@@ -28,6 +28,12 @@
         <noscript>
             <div class="sin-js">Esta página necesita JavaScript para funcionar.</div>
         </noscript>
+
+        <nav id="menu" hidden>
+            <a href="#/" data-seccion="semana">Semana</a>
+            <a href="#/sesiones" data-seccion="sesiones">Sesiones</a>
+            <a href="#/ejercicios" data-seccion="ejercicios">Ejercicios</a>
+        </nav>
 
         <div id="barra-semana" hidden>
             <div class="fila-anio">
@@ -53,6 +59,35 @@
                 <div id="selector-lista"></div>
                 <div class="acciones">
                     <button class="btn" id="selector-cerrar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="form-ejercicio" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="fe-titulo">
+                <h2 id="fe-titulo">Nuevo ejercicio</h2>
+                <label for="fe-nombre">Nombre</label>
+                <input id="fe-nombre" autocomplete="off">
+                <label for="fe-video">Enlace del vídeo (opcional)</label>
+                <input id="fe-video" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…">
+                <label for="fe-notas">Notas (opcional)</label>
+                <textarea id="fe-notas" rows="2"></textarea>
+                <div class="mensaje error" id="fe-mensaje"></div>
+                <div class="acciones">
+                    <button class="btn pri" id="fe-guardar">Guardar</button>
+                    <button class="btn" id="fe-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="elegir-ejercicio" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="ee-titulo">
+                <h2 id="ee-titulo">Elegir ejercicio</h2>
+                <input id="ee-buscar" type="search" placeholder="Buscar ejercicio" autocomplete="off">
+                <div id="ee-lista"></div>
+                <div class="acciones">
+                    <button class="btn" id="ee-nuevo">+ Ejercicio nuevo</button>
+                    <button class="btn" id="ee-cancelar">Cancelar</button>
                 </div>
             </div>
         </div>

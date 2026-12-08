@@ -2,7 +2,10 @@
 //
 // Rutas (en la parte # de la dirección):
 //   #/semana/2026-W50     semana con sus días y sesiones
-//   #/sesion/<id>         una sesión concreta
+//   #/sesion/<id>         una sesión del registro (la que se hace un día concreto)
+//   #/sesiones            lista de sesiones (plantillas)
+//   #/sesiones/<id>       editor de una sesión
+//   #/ejercicios          catálogo de ejercicios
 // Sin ruta se muestra la semana actual.
 
 import * as datos from './datos.js';
@@ -10,6 +13,10 @@ import * as gh from './github.js';
 import { abrirAjustes, cerrarAjustes, desconectar, guardarAjustes } from './ajustes.js';
 import { estadoError, estadoSincronizado, estadoSinConfig } from './estado.js';
 import { claveSemana, deClaveSemana, hoy, semanaIso, semanasDelAnio } from './fechas.js';
+import { iniciarDialogosEjercicio } from './dialogos-ejercicio.js';
+import { iniciarEventosEditor, pintarEditor } from './vista-editor.js';
+import { iniciarEventosEjercicios, pintarEjercicios } from './vista-ejercicios.js';
+import { iniciarEventosSesiones, pintarSesiones } from './vista-sesiones.js';
 import { abrirSelector, cerrarSelector, pintarBarra, pintarSemana } from './vista-semana.js';
 import { iniciarEventosSesion, pintarSesion } from './vista-sesion.js';
 import { abrirVideo, cerrarVideo } from './video.js';
@@ -17,10 +24,12 @@ import { $ } from './util.js';
 
 // ------------------------------------------------------------------ rutas
 
-/** Interpreta la dirección actual: { vista: 'semana', anio, semana } o { vista: 'sesion', id }. */
+/** Interpreta la dirección actual: { vista: 'semana' | 'sesion' | 'sesiones' | 'editor' | 'ejercicios', ... }. */
 function leerRuta() {
     const [, vista, valor] = location.hash.split('/');
     if (vista === 'sesion' && valor) return { vista: 'sesion', id: valor };
+    if (vista === 'sesiones') return valor ? { vista: 'editor', id: valor } : { vista: 'sesiones' };
+    if (vista === 'ejercicios') return { vista: 'ejercicios' };
     const semana = vista === 'semana' ? deClaveSemana(valor) : null;
     return { vista: 'semana', ...(semana ?? semanaIso(new Date())) };
 }
@@ -32,24 +41,58 @@ function irASemana(anio, semana) {
 /** Año del registro que necesita la pantalla actual. */
 function anioDeRuta() {
     const ruta = leerRuta();
-    return ruta.vista === 'sesion'
-        ? Number(ruta.id.slice(2, 6)) || new Date().getFullYear()
-        : ruta.anio;
+    if (ruta.vista === 'sesion') return Number(ruta.id.slice(2, 6)) || new Date().getFullYear();
+    return ruta.anio ?? new Date().getFullYear();
 }
 
 let desplazarAHoy = false;
+
+/** Qué opción del menú se ilumina para cada vista. */
+const SECCION_DE_VISTA = {
+    semana: 'semana',
+    sesion: 'semana',
+    sesiones: 'sesiones',
+    editor: 'sesiones',
+    ejercicios: 'ejercicios',
+};
+
+function pintarMenu(vista) {
+    $('menu').hidden = !datos.hayBase();
+    for (const enlace of $('menu').querySelectorAll('a')) {
+        enlace.classList.toggle('activa', enlace.dataset.seccion === SECCION_DE_VISTA[vista]);
+    }
+}
 
 function pintar() {
     const ruta = leerRuta();
     const principal = $('principal');
     principal.dataset.vista = ruta.vista;
     delete principal.dataset.entrada;
+    delete principal.dataset.sesion;
+    pintarMenu(ruta.vista);
 
     if (!datos.hayBase()) {
         $('barra-semana').hidden = true;
         principal.dataset.vista = 'vacia';
         principal.innerHTML =
             '<p class="sub">Aún no hay datos cargados.</p><p>Conecta tu repositorio de datos para descargar tus sesiones.</p>';
+        return;
+    }
+
+    if (ruta.vista === 'sesiones' || ruta.vista === 'ejercicios') {
+        $('barra-semana').hidden = true;
+        if (ruta.vista === 'sesiones') pintarSesiones();
+        else pintarEjercicios();
+        return;
+    }
+
+    if (ruta.vista === 'editor') {
+        $('barra-semana').hidden = true;
+        if (!pintarEditor(ruta.id)) {
+            principal.dataset.vista = 'vacia';
+            principal.innerHTML =
+                '<p class="sub">No encuentro esa sesión.</p><p><a href="#/sesiones">Ir a la lista de sesiones</a></p>';
+        }
         return;
     }
 
@@ -201,6 +244,10 @@ window.addEventListener('online', () => {
 // ------------------------------------------------------------------ arranque
 
 iniciarEventosSesion();
+iniciarEventosSesiones();
+iniciarEventosEditor();
+iniciarEventosEjercicios();
+iniciarDialogosEjercicio();
 datos.cargarLocales();
 if (!location.hash) desplazarAHoy = true;
 pintar();
