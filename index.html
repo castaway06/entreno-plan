@@ -6,53 +6,144 @@
         <meta name="referrer" content="strict-origin-when-cross-origin">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-title" content="Hombro">
+        <meta name="apple-mobile-web-app-title" content="Mi plan de entrenamiento">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="theme-color" content="#1F4E79">
         <link rel="apple-touch-icon" href="icon.png?v=1">
-        <title>Plan semanal de entrenamiento de hombro</title>
-        <script>document.documentElement.className="js"</script>
-        <link rel="stylesheet" href="styles.css?v=1">
+        <title>Mi plan de entrenamiento</title>
+        <script>document.documentElement.className = 'js'</script>
+        <link rel="stylesheet" href="styles.css?v=2">
     </head>
     <body>
         <header>
-            <h1>Plan semanal de entrenamiento</h1>
+            <h1>Mi plan de entrenamiento</h1>
             <details>
                 <summary>Información</summary>
-                <p>Programa preparado por mi fisioterapeuta · versión de trabajo</p>
-                <p>Las sesiones Micro son para los días de deporte de raqueta: se hacen antes del partido o del entrenamiento. Si notas dolor distinto al esperado, para y consúltalo con el fisio.</p>
+                <p>Tus ejercicios, sesiones y el registro de lo que haces se guardan en tu repositorio privado de GitHub.</p>
+                <p>Si notas dolor distinto al esperado, para y consúltalo con tu fisio.</p>
             </details>
         </header>
+
         <div id="estado"></div>
         <noscript>
-            <div class="nojs" style="max-width:760px;margin:8px auto">Esta página necesita JavaScript para funcionar.</div>
+            <div class="sin-js">Esta página necesita JavaScript para funcionar.</div>
         </noscript>
-        <div class="yr">
-            <button class="nav" id="yp" aria-label="Año anterior">‹</button>
-            <span id="yl"></span>
-            <button class="nav" id="yn" aria-label="Año siguiente">›</button>
-        </div>
-        <div id="sticky">
-            <div id="sem">
-                <div class="selrow">
-                    <button class="nav" id="wp" aria-label="Semana anterior">‹</button>
-                    <select id="ws" aria-label="Semana"></select>
-                    <button class="nav" id="wn" aria-label="Semana siguiente">›</button>
-                    <button class="btn" id="hoy">Hoy</button>
-                </div>
-                <div class="bar">
-                    <i id="wb"></i>
-                </div>
-                <div class="bt" id="wt"></div>
+
+        <nav id="menu" hidden>
+            <a href="#/" data-seccion="semana">Semana</a>
+            <a href="#/sesiones" data-seccion="sesiones">Sesiones</a>
+            <a href="#/ejercicios" data-seccion="ejercicios">Ejercicios</a>
+            <a href="#/historial" data-seccion="historial">Historial</a>
+        </nav>
+
+        <div id="barra-semana" hidden>
+            <div class="fila-anio">
+                <button class="nav" id="anio-anterior" aria-label="Año anterior">‹</button>
+                <span id="anio"></span>
+                <button class="nav" id="anio-siguiente" aria-label="Año siguiente">›</button>
             </div>
-            <nav id="tabs"></nav>
+            <div class="fila-semana">
+                <button class="nav" id="semana-anterior" aria-label="Semana anterior">‹</button>
+                <select id="semana" aria-label="Semana"></select>
+                <button class="nav" id="semana-siguiente" aria-label="Semana siguiente">›</button>
+                <button class="btn" id="ir-hoy">Hoy</button>
+            </div>
+            <div class="progreso"><i id="progreso-barra"></i></div>
+            <div class="progreso-texto" id="progreso-texto"></div>
         </div>
-        <main id="main"></main>
-        <div class="ov" id="cfg" hidden>
-            <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cfgt">
-                <h2 id="cfgt">Conectar con tu repositorio</h2>
-                <div class="hp">
-                    Tu plan y tu progreso viven en un repositorio <b>privado</b> de GitHub. Necesitas un token que solo lo pueda leer y escribir a él:
+
+        <main id="principal"></main>
+
+        <div class="modal" id="selector" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="selector-titulo">
+                <h2 id="selector-titulo">Añadir sesión</h2>
+                <label class="linea-casilla"><input type="checkbox" id="sel-repetir"> Repetir cada semana</label>
+                <div class="linea-semanas" id="sel-semanas-caja" hidden>
+                    durante <input id="sel-semanas" type="number" min="2" max="52" inputmode="numeric" value="8"> semanas (contando este día)
+                </div>
+                <div class="mensaje error" id="sel-mensaje"></div>
+                <div id="selector-lista"></div>
+                <div class="acciones">
+                    <button class="btn" id="selector-cerrar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="repetir" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="rp-titulo">
+                <h2 id="rp-titulo">Repetir cada semana</h2>
+                <p id="rp-texto"></p>
+                <label for="rp-semanas">Número de semanas (contando este día)</label>
+                <input id="rp-semanas" type="number" min="2" max="52" inputmode="numeric" value="8">
+                <p class="ayuda" id="rp-resumen"></p>
+                <div class="mensaje error" id="rp-mensaje"></div>
+                <div class="acciones">
+                    <button class="btn pri" id="rp-aceptar">Repetir</button>
+                    <button class="btn" id="rp-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="copiar" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="cp-titulo">
+                <h2 id="cp-titulo">Copiar a otro día</h2>
+                <p>Crea una sesión nueva y vacía, igual que esta, en el día que elijas.</p>
+                <label for="cp-fecha">Día</label>
+                <input id="cp-fecha" type="date">
+                <div class="mensaje error" id="cp-mensaje"></div>
+                <div class="acciones">
+                    <button class="btn pri" id="cp-aceptar">Copiar</button>
+                    <button class="btn" id="cp-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="quitar-opciones" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="qr-titulo">
+                <h2 id="qr-titulo">Quitar sesión repetida</h2>
+                <p id="qr-texto"></p>
+                <div class="acciones columna">
+                    <button class="btn peligro" id="qr-solo">Quitar solo esta</button>
+                    <button class="btn peligro" id="qr-futuras">Quitar esta y las futuras</button>
+                    <button class="btn" id="qr-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="form-ejercicio" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="fe-titulo">
+                <h2 id="fe-titulo">Nuevo ejercicio</h2>
+                <label for="fe-nombre">Nombre</label>
+                <input id="fe-nombre" autocomplete="off">
+                <label for="fe-video">Enlace del vídeo (opcional)</label>
+                <input id="fe-video" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…">
+                <label for="fe-instrucciones">Instrucciones (opcional)</label>
+                <textarea id="fe-instrucciones" rows="4"></textarea>
+                <div class="mensaje error" id="fe-mensaje"></div>
+                <div class="acciones">
+                    <button class="btn pri" id="fe-guardar">Guardar</button>
+                    <button class="btn" id="fe-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="elegir-ejercicio" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="ee-titulo">
+                <h2 id="ee-titulo">Elegir ejercicio</h2>
+                <input id="ee-buscar" type="search" placeholder="Buscar ejercicio" autocomplete="off">
+                <div id="ee-lista"></div>
+                <div class="acciones">
+                    <button class="btn" id="ee-nuevo">+ Ejercicio nuevo</button>
+                    <button class="btn" id="ee-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="ajustes" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="ajustes-titulo">
+                <h2 id="ajustes-titulo">Conectar con tu repositorio</h2>
+                <div class="ayuda">
+                    Tus sesiones y tu registro viven en un repositorio <b>privado</b> de GitHub. Necesitas un token que solo pueda leer y escribir en él:
                     <ol>
                         <li>GitHub → Settings → Developer settings → Fine-grained tokens → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Generate new token</a>.</li>
                         <li>Repository access: <i>Only select repositories</i> → elige tu repositorio de datos.</li>
@@ -60,37 +151,35 @@
                         <li>Copia el token y pégalo aquí. Se guarda solo en este dispositivo, nunca en la página.</li>
                     </ol>
                 </div>
-                <label for="c_o">Usuario u organización</label>
-                <input id="c_o" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
-                <label for="c_r">Repositorio de datos</label>
-                <input id="c_r" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
-                <label for="c_q">Archivo del plan (debe existir)</label>
-                <input id="c_q" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
-                <label for="c_p">Archivo de progreso (se crea si no existe)</label>
-                <input id="c_p" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
-                <label for="c_b">Rama (vacío = la predeterminada)</label>
-                <input id="c_b" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
-                <label for="c_t">Token</label>
-                <input id="c_t" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
-                <div class="msg" id="c_m"></div>
-                <div class="acts">
-                    <button class="btn pri" id="c_ok">Probar y guardar</button>
-                    <button class="btn" id="c_no">Cancelar</button>
-                    <button class="btn" id="c_off" hidden>Desconectar</button>
+                <label for="aj-usuario">Usuario u organización</label>
+                <input id="aj-usuario" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+                <label for="aj-repo">Repositorio de datos</label>
+                <input id="aj-repo" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+                <label for="aj-rama">Rama (vacío = la predeterminada)</label>
+                <input id="aj-rama" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+                <label for="aj-token">Token</label>
+                <input id="aj-token" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+                <div class="mensaje" id="aj-mensaje"></div>
+                <div class="acciones">
+                    <button class="btn pri" id="aj-guardar">Probar y guardar</button>
+                    <button class="btn" id="aj-cancelar">Cancelar</button>
+                    <button class="btn" id="aj-desconectar" hidden>Desconectar</button>
                 </div>
             </div>
         </div>
-        <div id="pl" hidden>
-            <div class="ph">
-                <span id="pt"></span>
-                <a id="po" href="#" target="_blank" rel="noopener">Abrir en YouTube ↗</a>
-                <button id="pc" aria-label="Cerrar vídeo">✕</button>
+
+        <div id="reproductor" hidden>
+            <div class="rep-cabecera">
+                <span id="rep-titulo"></span>
+                <a id="rep-abrir" href="#" target="_blank" rel="noopener">Abrir en YouTube ↗</a>
+                <button id="rep-cerrar" aria-label="Cerrar vídeo">✕</button>
             </div>
-            <div class="pv">
-                <iframe id="pf" title="Vídeo del ejercicio" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div class="rep-video">
+                <iframe id="rep-marco" title="Vídeo del ejercicio" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>
-            <div class="pn" id="pn">¿No se ve el vídeo? <a id="po2" href="#" target="_blank" rel="noopener">Ábrelo en YouTube ↗</a><span id="pw"></span></div>
+            <div class="rep-pie">¿No se ve el vídeo? <a id="rep-abrir2" href="#" target="_blank" rel="noopener">Ábrelo en YouTube ↗</a><span id="rep-aviso"></span></div>
         </div>
-        <script src="app.js?v=1"></script>
+
+        <script type="module" src="js/app.js?v=2"></script>
     </body>
 </html>
