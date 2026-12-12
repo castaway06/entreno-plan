@@ -458,6 +458,32 @@ textarea {
     font: inherit;
     font-size: 16px;
 }
+.dialogo .linea-casilla {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    margin: 8px 0 4px;
+}
+.dialogo .linea-casilla input {
+    width: auto;
+}
+.linea-semanas {
+    font-size: 14px;
+    margin: 4px 0 8px;
+}
+.linea-semanas input {
+    width: 4.5em;
+    padding: 6px 8px;
+    text-align: center;
+}
+.acciones.columna {
+    flex-direction: column;
+}
+.repite {
+    color: var(--azul);
+    font-weight: normal;
+}
 .ayuda {
     font-size: 12px;
     color: #555;

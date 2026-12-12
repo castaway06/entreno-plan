@@ -7,13 +7,14 @@
 import * as gh from './github.js';
 import { Fichero } from './fichero.js';
 import { claves, borrarTodo } from './almacen.js';
-import { deTexto } from './fechas.js';
+import { aTexto, deTexto, sumarDias } from './fechas.js';
 import { ahora } from './util.js';
 import {
     construirCopia,
     contarSeries,
     crearEntrada,
     ejerciciosDe,
+    nuevoGrupo,
     recalcularEstado,
 } from './registro.js';
 
@@ -274,6 +275,108 @@ export function agregarEntrada(fecha, sesionId) {
     ordenarEntradas(entradas);
     registrarCambio(registro, true);
     return entrada;
+}
+
+// ------------------------------------------------------------------ repetir y copiar
+
+export const MAX_SEMANAS = 52;
+
+/**
+ * Crea entradas de una sesión cada 7 días a partir de `fecha` (la propia fecha no se crea).
+ * Si un día ya tiene esa sesión, se deja como está y se cuenta como omitido.
+ * `total` = nº de semanas contando la de `fecha`. Devuelve { creadas, omitidas }.
+ */
+function crearSerie(fecha, sesionId, total, grupo) {
+    const inicio = deTexto(fecha);
+    const creadas = [];
+    let omitidas = 0;
+    const tocados = new Set();
+    for (let i = 1; i < total; i++) {
+        const dia = aTexto(sumarDias(inicio, 7 * i));
+        const registro = registroDe(deTexto(dia).getFullYear());
+        const entradas = registro.obtener().entradas;
+        if (entradas.some((e) => e.fecha === dia && e.sesion === sesionId && !e.eliminada)) {
+            omitidas++;
+            continue;
+        }
+        const entrada = crearEntrada(dia, sesionId, grupo);
+        entradas.push(entrada);
+        creadas.push(entrada);
+        tocados.add(registro);
+    }
+    for (const registro of tocados) {
+        ordenarEntradas(registro.obtener().entradas);
+        registrarCambio(registro, true);
+    }
+    return { creadas, omitidas };
+}
+
+/** Añade una sesión a un día y la repite cada semana hasta sumar `semanas` (contando este día). */
+export function agregarEntradaRepetida(fecha, sesionId, semanas) {
+    const grupo = nuevoGrupo();
+    const registro = registroDe(deTexto(fecha).getFullYear());
+    const primera = crearEntrada(fecha, sesionId, grupo);
+    const entradas = registro.obtener().entradas;
+    entradas.push(primera);
+    ordenarEntradas(entradas);
+    registrarCambio(registro, true);
+    const { creadas, omitidas } = crearSerie(fecha, sesionId, semanas, grupo);
+    return { entrada: primera, creadas: creadas.length + 1, omitidas };
+}
+
+/** Repite cada semana una entrada que ya existe. Devuelve { creadas, omitidas }. */
+export function repetirEntrada(id, semanas) {
+    const entrada = entradaPorId(id);
+    if (!entrada) return { creadas: 0, omitidas: 0 };
+    const grupo = entrada.grupo_repeticion ?? nuevoGrupo();
+    const { creadas, omitidas } = crearSerie(entrada.fecha, entrada.sesion, semanas, grupo);
+    if (creadas.length && !entrada.grupo_repeticion) {
+        entrada.grupo_repeticion = grupo;
+        entrada.mod = ahora();
+        registrarCambio(registroDe(Number(id.slice(2, 6))), true);
+    }
+    return { creadas: creadas.length, omitidas };
+}
+
+/** Copia una sesión a otro día: entrada nueva y vacía de la misma sesión. */
+export function copiarEntrada(id, fecha) {
+    const entrada = entradaPorId(id);
+    return entrada ? agregarEntrada(fecha, entrada.sesion) : null;
+}
+
+/**
+ * Entradas posteriores del mismo grupo de repetición que aún no se han empezado
+ * (planificadas y sin abrir). Mira desde el año de la entrada y el siguiente.
+ */
+export function futurasSinEmpezar(id) {
+    const entrada = entradaPorId(id);
+    if (!entrada?.grupo_repeticion) return [];
+    const anio = Number(id.slice(2, 6));
+    const encontradas = [];
+    for (const a of [anio, anio + 1]) {
+        for (const otra of registroDe(a).obtener().entradas) {
+            const futura = otra.fecha > entrada.fecha && !otra.eliminada;
+            const sinEmpezar = !otra.copia && otra.estado === 'planificada';
+            if (futura && sinEmpezar && otra.grupo_repeticion === entrada.grupo_repeticion) {
+                encontradas.push({ registro: registroDe(a), entrada: otra });
+            }
+        }
+    }
+    return encontradas;
+}
+
+/** Quita una entrada y las futuras sin empezar de su grupo. Devuelve cuántas futuras quitó. */
+export function quitarEntradaYFuturas(id) {
+    const futuras = futurasSinEmpezar(id);
+    quitarEntrada(id);
+    for (const { entrada } of futuras) {
+        entrada.eliminada = true;
+        entrada.mod = ahora();
+    }
+    for (const registro of new Set(futuras.map((f) => f.registro))) {
+        registrarCambio(registro, true);
+    }
+    return futuras.length;
 }
 
 /**

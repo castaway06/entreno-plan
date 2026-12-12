@@ -14,6 +14,12 @@ import { abrirAjustes, cerrarAjustes, desconectar, guardarAjustes } from './ajus
 import { estadoError, estadoSincronizado, estadoSinConfig } from './estado.js';
 import { claveSemana, deClaveSemana, hoy, semanaIso, semanasDelAnio } from './fechas.js';
 import { iniciarDialogosEjercicio } from './dialogos-ejercicio.js';
+import {
+    avisarOmitidas,
+    iniciarDialogosRepetir,
+    leerSemanas,
+    textoSemanasInvalidas,
+} from './dialogos-repetir.js';
 import { iniciarEventosEditor, pintarEditor } from './vista-editor.js';
 import { iniciarEventosEjercicios, pintarEjercicios } from './vista-ejercicios.js';
 import { iniciarEventosSesiones, pintarSesiones } from './vista-sesiones.js';
@@ -182,8 +188,24 @@ $('principal').addEventListener('click', (evento) => {
 $('selector-lista').addEventListener('click', (evento) => {
     const opcion = evento.target.closest('[data-sesion]');
     if (!opcion) return;
-    datos.agregarEntrada($('selector').dataset.fecha, opcion.dataset.sesion);
+    const fecha = $('selector').dataset.fecha;
+    if ($('sel-repetir').checked) {
+        const semanas = leerSemanas($('sel-semanas').value);
+        if (!semanas) {
+            $('sel-mensaje').textContent = textoSemanasInvalidas;
+            return;
+        }
+        const { omitidas } = datos.agregarEntradaRepetida(fecha, opcion.dataset.sesion, semanas);
+        cerrarSelector();
+        avisarOmitidas(omitidas);
+        return;
+    }
+    datos.agregarEntrada(fecha, opcion.dataset.sesion);
     cerrarSelector();
+});
+$('sel-repetir').addEventListener('change', () => {
+    $('sel-semanas-caja').hidden = !$('sel-repetir').checked;
+    $('sel-mensaje').textContent = '';
 });
 $('selector-cerrar').addEventListener('click', cerrarSelector);
 $('selector').addEventListener('click', (evento) => {
@@ -244,6 +266,7 @@ window.addEventListener('online', () => {
 // ------------------------------------------------------------------ arranque
 
 iniciarEventosSesion();
+iniciarDialogosRepetir();
 iniciarEventosSesiones();
 iniciarEventosEditor();
 iniciarEventosEjercicios();

@@ -4,6 +4,7 @@
 //   {
 //     id, fecha: "2026-12-08", sesion: "sesion-a", estado: "planificada" | "hecha",
 //     creada, mod, observaciones, eliminada,
+//     grupo_repeticion: "g-xxxx"   (solo en las que se repiten cada semana: las del mismo grupo comparten valor)
 //     copia: null | { nombre, titulo, objetivo, duracion, bloques: [...] }
 //   }
 //
@@ -13,9 +14,9 @@
 
 import { ahora, nuevoId } from './util.js';
 
-export function crearEntrada(fecha, sesionId) {
+export function crearEntrada(fecha, sesionId, grupo = null) {
     const momento = ahora();
-    return {
+    const entrada = {
         id: nuevoId(fecha),
         fecha,
         sesion: sesionId,
@@ -26,6 +27,13 @@ export function crearEntrada(fecha, sesionId) {
         copia: null,
         eliminada: false,
     };
+    if (grupo) entrada.grupo_repeticion = grupo;
+    return entrada;
+}
+
+/** Identificador de un grupo de repetición, p. ej. "g-k3f9x2". */
+export function nuevoGrupo() {
+    return `g-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 /**

@@ -56,9 +56,55 @@
         <div class="modal" id="selector" hidden>
             <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="selector-titulo">
                 <h2 id="selector-titulo">Añadir sesión</h2>
+                <label class="linea-casilla"><input type="checkbox" id="sel-repetir"> Repetir cada semana</label>
+                <div class="linea-semanas" id="sel-semanas-caja" hidden>
+                    durante <input id="sel-semanas" type="number" min="2" max="52" inputmode="numeric" value="8"> semanas (contando este día)
+                </div>
+                <div class="mensaje error" id="sel-mensaje"></div>
                 <div id="selector-lista"></div>
                 <div class="acciones">
                     <button class="btn" id="selector-cerrar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="repetir" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="rp-titulo">
+                <h2 id="rp-titulo">Repetir cada semana</h2>
+                <p id="rp-texto"></p>
+                <label for="rp-semanas">Número de semanas (contando este día)</label>
+                <input id="rp-semanas" type="number" min="2" max="52" inputmode="numeric" value="8">
+                <p class="ayuda" id="rp-resumen"></p>
+                <div class="mensaje error" id="rp-mensaje"></div>
+                <div class="acciones">
+                    <button class="btn pri" id="rp-aceptar">Repetir</button>
+                    <button class="btn" id="rp-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="copiar" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="cp-titulo">
+                <h2 id="cp-titulo">Copiar a otro día</h2>
+                <p>Crea una sesión nueva y vacía, igual que esta, en el día que elijas.</p>
+                <label for="cp-fecha">Día</label>
+                <input id="cp-fecha" type="date">
+                <div class="mensaje error" id="cp-mensaje"></div>
+                <div class="acciones">
+                    <button class="btn pri" id="cp-aceptar">Copiar</button>
+                    <button class="btn" id="cp-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="quitar-opciones" hidden>
+            <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="qr-titulo">
+                <h2 id="qr-titulo">Quitar sesión repetida</h2>
+                <p id="qr-texto"></p>
+                <div class="acciones columna">
+                    <button class="btn peligro" id="qr-solo">Quitar solo esta</button>
+                    <button class="btn peligro" id="qr-futuras">Quitar esta y las futuras</button>
+                    <button class="btn" id="qr-cancelar">Cancelar</button>
                 </div>
             </div>
         </div>

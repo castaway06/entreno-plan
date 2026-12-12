@@ -76,7 +76,7 @@ function tarjetaEntrada(entrada) {
           : 'pendiente';
     return (
         `<a class="entrada${hecha ? ' hecha' : ''}" href="#/sesion/${entrada.id}">` +
-        `<b>${esc(contenido.nombre)}</b>` +
+        `<b>${esc(contenido.nombre)}${entrada.grupo_repeticion ? ' <span class="repite" title="Se repite cada semana">↻</span>' : ''}</b>` +
         `<span>${esc(contenido.titulo || '')}</span>` +
         `<em>${estado}</em></a>`
     );
@@ -118,6 +118,9 @@ export function abrirSelector(fecha) {
     $('selector-titulo').textContent =
         `Añadir sesión · ${DIAS[(dia.getDay() + 6) % 7]} ${diaMes(dia)}`;
     $('selector').dataset.fecha = fecha;
+    $('sel-repetir').checked = false;
+    $('sel-semanas-caja').hidden = true;
+    $('sel-mensaje').textContent = '';
 
     const sesiones = datos.sesionesElegibles();
     $('selector-lista').innerHTML = sesiones.length

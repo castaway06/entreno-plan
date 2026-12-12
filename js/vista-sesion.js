@@ -3,6 +3,7 @@
 import * as datos from './datos.js';
 import { contarSeries, ejerciciosDe } from './registro.js';
 import { DIAS, claveSemana, deTexto, diaMes, semanaIso } from './fechas.js';
+import { abrirCopiar, abrirRepetir, quitarSesion } from './dialogos-repetir.js';
 import { $, esc } from './util.js';
 
 function textoSeries({ hechas, total }) {
@@ -98,12 +99,16 @@ export function pintarSesion(id) {
         volver +
         `<h2>${DIAS[(fecha.getDay() + 6) % 7]} ${diaMes(fecha)} · ${esc(copia.nombre)}</h2>` +
         `<p class="sub">${esc(copia.titulo || '')}</p>` +
+        (entrada.grupo_repeticion ? '<p class="sub">↻ Se repite cada semana</p>' : '') +
         (copia.objetivo ? `<p>Objetivo: ${esc(copia.objetivo)}</p>` : '') +
         (copia.duracion ? `<p>Duración: ${esc(copia.duracion)}</p>` : '') +
         (conEjercicios ? '<p class="progreso-sesion" id="progreso-sesion"></p>' : '') +
         cuerpo +
         `<h3>Molestias / observaciones</h3>` +
         `<textarea id="observaciones" rows="3" placeholder="Anota molestias, sensaciones u observaciones de la sesión">${esc(entrada.observaciones)}</textarea>` +
+        `<div class="acciones">` +
+        `<button class="btn" data-accion="repetir">Repetir cada semana</button>` +
+        `<button class="btn" data-accion="copiar">Copiar a otro día</button></div>` +
         `<p class="zona-peligro"><button class="btn peligro" data-accion="quitar">Quitar esta sesión del día</button></p>`;
     actualizarProgreso(id);
     return true;
@@ -176,13 +181,12 @@ function alPulsar(evento) {
             entrada.estado = entrada.estado === 'hecha' ? 'planificada' : 'hecha';
         });
         pintarSesion(id);
+    } else if (boton.dataset.accion === 'repetir') {
+        abrirRepetir(id);
+    } else if (boton.dataset.accion === 'copiar') {
+        abrirCopiar(id);
     } else if (boton.dataset.accion === 'quitar') {
-        if (!confirm('¿Quitar esta sesión del día? Se perderá lo que hayas anotado en ella.'))
-            return;
-        const entrada = datos.entradaPorId(id);
-        const semana = entrada ? semanaIso(deTexto(entrada.fecha)) : semanaIso(new Date());
-        datos.quitarEntrada(id);
-        location.hash = `#/semana/${claveSemana(semana.anio, semana.semana)}`;
+        quitarSesion(id);
     }
 }
 
