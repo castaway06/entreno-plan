@@ -23,6 +23,7 @@ function filaEjercicio(ejercicio) {
         `<p class="detalle">${uso}${ejercicio.archivado ? ' · archivado' : ''}</p>` +
         (instrucciones ? `<p class="detalle">${esc(instrucciones)}</p>` : '') +
         `<div class="botones">${video}` +
+        `<a class="btn" href="#/historial/ejercicio/${esc(ejercicio.id)}">Historial</a>` +
         `<button class="btn" data-accion="editar">Editar</button>` +
         `<button class="btn" data-accion="archivar">${ejercicio.archivado ? 'Restaurar' : 'Archivar'}</button>` +
         `<button class="btn peligro" data-accion="eliminar">Eliminar</button></div></article>`

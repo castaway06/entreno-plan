@@ -80,6 +80,24 @@ export function contarSeries(ejercicios) {
     return { hechas, total };
 }
 
+/** ¿Se ha trabajado en este ejercicio de la copia? (alguna serie marcada, carga o comentario) */
+export function ejercicioTrabajado(ejercicio) {
+    const escrito = (texto) => Boolean(texto && texto.trim());
+    return (
+        ejercicio.hechas.some(Boolean) || escrito(ejercicio.carga) || escrito(ejercicio.comentario)
+    );
+}
+
+/**
+ * ¿Se ha empezado la sesión de esta entrada? Cuenta si está marcada como hecha, tiene
+ * observaciones o se ha trabajado en algún ejercicio. Las planificadas sin tocar, no.
+ */
+export function estaEmpezada(entrada) {
+    if (entrada.eliminada) return false;
+    if (entrada.estado === 'hecha' || (entrada.observaciones ?? '').trim()) return true;
+    return Boolean(entrada.copia && ejerciciosDe(entrada.copia).some(ejercicioTrabajado));
+}
+
 /** Si la sesión tiene series, está hecha cuando están todas marcadas. Las sesiones sin series
  *  (Tenis, Pádel, Running…) se marcan a mano, así que no se tocan aquí. */
 export function recalcularEstado(entrada) {

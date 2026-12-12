@@ -23,6 +23,7 @@ import {
 import { iniciarEventosEditor, pintarEditor } from './vista-editor.js';
 import { iniciarEventosEjercicios, pintarEjercicios } from './vista-ejercicios.js';
 import { iniciarEventosSesiones, pintarSesiones } from './vista-sesiones.js';
+import { iniciarEventosHistorial, pintarHistorial } from './vista-historial.js';
 import { abrirSelector, cerrarSelector, pintarBarra, pintarSemana } from './vista-semana.js';
 import { iniciarEventosSesion, pintarSesion } from './vista-sesion.js';
 import { abrirVideo, cerrarVideo } from './video.js';
@@ -30,12 +31,13 @@ import { $ } from './util.js';
 
 // ------------------------------------------------------------------ rutas
 
-/** Interpreta la dirección actual: { vista: 'semana' | 'sesion' | 'sesiones' | 'editor' | 'ejercicios', ... }. */
+/** Interpreta la dirección actual: { vista: 'semana' | 'sesion' | 'sesiones' | 'editor' | 'ejercicios' | 'historial', ... }. */
 function leerRuta() {
-    const [, vista, valor] = location.hash.split('/');
+    const [, vista, valor, extra] = location.hash.split('/');
     if (vista === 'sesion' && valor) return { vista: 'sesion', id: valor };
     if (vista === 'sesiones') return valor ? { vista: 'editor', id: valor } : { vista: 'sesiones' };
     if (vista === 'ejercicios') return { vista: 'ejercicios' };
+    if (vista === 'historial') return { vista: 'historial', pestana: valor, valor: extra };
     const semana = vista === 'semana' ? deClaveSemana(valor) : null;
     return { vista: 'semana', ...(semana ?? semanaIso(new Date())) };
 }
@@ -60,6 +62,7 @@ const SECCION_DE_VISTA = {
     sesiones: 'sesiones',
     editor: 'sesiones',
     ejercicios: 'ejercicios',
+    historial: 'historial',
 };
 
 function pintarMenu(vista) {
@@ -82,6 +85,12 @@ function pintar() {
         principal.dataset.vista = 'vacia';
         principal.innerHTML =
             '<p class="sub">Aún no hay datos cargados.</p><p>Conecta tu repositorio de datos para descargar tus sesiones.</p>';
+        return;
+    }
+
+    if (ruta.vista === 'historial') {
+        $('barra-semana').hidden = true;
+        pintarHistorial(ruta.pestana, ruta.valor);
         return;
     }
 
@@ -267,6 +276,7 @@ window.addEventListener('online', () => {
 
 iniciarEventosSesion();
 iniciarDialogosRepetir();
+iniciarEventosHistorial();
 iniciarEventosSesiones();
 iniciarEventosEditor();
 iniciarEventosEjercicios();

@@ -14,6 +14,8 @@ import {
     contarSeries,
     crearEntrada,
     ejerciciosDe,
+    ejercicioTrabajado,
+    estaEmpezada,
     nuevoGrupo,
     recalcularEstado,
 } from './registro.js';
@@ -201,6 +203,35 @@ export function entradasEntre(desde, hasta) {
         }
     }
     return ordenarEntradas(encontradas);
+}
+
+/** Primer año con registro: la aplicación empezó a usarse en 2026. */
+export const PRIMER_ANIO = 2026;
+
+/** Todas las entradas empezadas (de más reciente a más antigua), desde PRIMER_ANIO hasta este año. */
+export function entradasEmpezadas() {
+    const encontradas = [];
+    for (let anio = PRIMER_ANIO; anio <= new Date().getFullYear(); anio++) {
+        encontradas.push(...registroDe(anio).obtener().entradas.filter(estaEmpezada));
+    }
+    return ordenarEntradas(encontradas).reverse();
+}
+
+/**
+ * Cada vez que se trabajó un ejercicio, de más reciente a más antigua:
+ * { entrada, ejercicio } (el ejercicio tal como quedó en la copia de la sesión).
+ */
+export function apariciones(ejercicioId) {
+    const encontradas = [];
+    for (const entrada of entradasEmpezadas()) {
+        if (!entrada.copia) continue;
+        for (const ejercicio of ejerciciosDe(entrada.copia)) {
+            if (ejercicio.ejercicio === ejercicioId && ejercicioTrabajado(ejercicio)) {
+                encontradas.push({ entrada, ejercicio });
+            }
+        }
+    }
+    return encontradas;
 }
 
 export function entradaPorId(id) {

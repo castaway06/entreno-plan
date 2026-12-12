@@ -565,6 +565,94 @@ textarea {
     font-weight: bold;
 }
 
+/* ---------- historial ---------- */
+.pestanas {
+    display: flex;
+    gap: 6px;
+    margin: 10px 0;
+}
+.pestanas a {
+    flex: 1;
+    text-align: center;
+    padding: 7px 4px;
+    border-bottom: 3px solid var(--borde);
+    color: var(--azul);
+    font-size: 14px;
+    text-decoration: none;
+}
+.pestanas a.activa {
+    border-bottom-color: var(--azul);
+    font-weight: bold;
+}
+.mes-titulo {
+    text-transform: capitalize;
+    margin: 16px 0 6px;
+}
+.cal-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.cal-cabecera h3 {
+    text-transform: capitalize;
+    margin: 6px 0;
+}
+.cal-cabecera .nav {
+    text-decoration: none;
+    text-align: center;
+    line-height: 36px;
+}
+.calendario {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+}
+.calendario b {
+    font-size: 12px;
+    color: #555;
+}
+.dia-cal {
+    display: block;
+    padding: 9px 0;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    font-size: 14px;
+}
+.dia-cal.hecho {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+    font-weight: bold;
+}
+.dia-cal.parcial {
+    background: var(--azul);
+    border-color: var(--azul);
+    color: #fff;
+}
+.dia-cal.plan {
+    border: 2px dashed var(--azul);
+}
+.dia-cal.hoy {
+    outline: 2px solid #f9a825;
+    outline-offset: 1px;
+}
+.dia-cal.elegido {
+    box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.35);
+}
+.leyenda {
+    font-size: 12px;
+    color: #555;
+}
+.leyenda .dia-cal {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 12px;
+}
+
 /* ---------- catálogo de ejercicios y editor de sesiones ---------- */
 .detalle {
     font-size: 13px;
