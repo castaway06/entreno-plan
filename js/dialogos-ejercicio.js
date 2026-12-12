@@ -23,7 +23,7 @@ export function abrirFormularioEjercicio({ ejercicio = null, alGuardar = null } 
     $('fe-titulo').textContent = ejercicio ? 'Editar ejercicio' : 'Nuevo ejercicio';
     $('fe-nombre').value = ejercicio?.nombre ?? '';
     $('fe-video').value = ejercicio?.video ?? '';
-    $('fe-notas').value = ejercicio?.notas ?? '';
+    $('fe-instrucciones').value = datos.instruccionesDe(ejercicio);
     mensajeFormulario('');
     $('form-ejercicio').hidden = false;
     $('fe-nombre').focus();
@@ -36,7 +36,7 @@ export function cerrarFormularioEjercicio() {
 function guardarFormulario() {
     const nombre = $('fe-nombre').value.trim();
     const video = $('fe-video').value.trim();
-    const notas = $('fe-notas').value.trim();
+    const instrucciones = $('fe-instrucciones').value.trim();
 
     if (!nombre) return mensajeFormulario('Escribe un nombre para el ejercicio.');
     if (plantillas.nombreDeEjercicioEnUso(nombre, idEnEdicion)) {
@@ -48,10 +48,10 @@ function guardarFormulario() {
 
     let ejercicio;
     if (idEnEdicion) {
-        plantillas.editarEjercicio(idEnEdicion, { nombre, video, notas });
+        plantillas.editarEjercicio(idEnEdicion, { nombre, video, instrucciones });
         ejercicio = datos.buscarEjercicio(idEnEdicion);
     } else {
-        ejercicio = plantillas.crearEjercicio({ nombre, video, notas });
+        ejercicio = plantillas.crearEjercicio({ nombre, video, instrucciones });
     }
     cerrarFormularioEjercicio();
     alGuardarFormulario?.(ejercicio);

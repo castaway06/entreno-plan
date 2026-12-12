@@ -13,6 +13,7 @@ function filaEjercicio(ejercicio) {
     const uso = usos
         ? `Usado en ${usos} ${usos === 1 ? 'sesión' : 'sesiones'}`
         : 'Sin usar todavía';
+    const instrucciones = datos.instruccionesDe(ejercicio);
     const video = ejercicio.video
         ? `<a class="btn" href="${esc(ejercicio.video)}" target="_blank" rel="noopener">▶ Vídeo</a>`
         : '';
@@ -20,7 +21,7 @@ function filaEjercicio(ejercicio) {
         `<article class="elemento${ejercicio.archivado ? ' archivado' : ''}" data-id="${esc(ejercicio.id)}">` +
         `<h4>${esc(ejercicio.nombre)}</h4>` +
         `<p class="detalle">${uso}${ejercicio.archivado ? ' · archivado' : ''}</p>` +
-        (ejercicio.notas ? `<p class="detalle">${esc(ejercicio.notas)}</p>` : '') +
+        (instrucciones ? `<p class="detalle">${esc(instrucciones)}</p>` : '') +
         `<div class="botones">${video}` +
         `<button class="btn" data-accion="editar">Editar</button>` +
         `<button class="btn" data-accion="archivar">${ejercicio.archivado ? 'Restaurar' : 'Archivar'}</button>` +

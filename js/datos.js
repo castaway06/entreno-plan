@@ -161,6 +161,11 @@ export function buscarEjercicio(id) {
     return catalogo.datos?.ejercicios.find((e) => e.id === id);
 }
 
+/** Instrucciones de un ejercicio del catálogo ("" si no tiene). Acepta el nombre antiguo `notas`. */
+export function instruccionesDe(ejercicio) {
+    return ejercicio?.instrucciones ?? ejercicio?.notas ?? '';
+}
+
 export function buscarSesion(id) {
     return sesiones.datos?.sesiones.find((s) => s.id === id);
 }

@@ -346,6 +346,19 @@ h4 {
     padding: 6px 8px;
     border-radius: 6px;
 }
+.ejercicio .instrucciones {
+    margin: 6px 0 0 36px;
+    font-size: 13px;
+    color: #444;
+}
+.ejercicio .instrucciones summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+.ejercicio .instrucciones p {
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+}
 .fila {
     display: flex;
     justify-content: space-between;
@@ -809,6 +822,7 @@ body.con-reproductor main {
     }
     .meta,
     .ejercicio .nota,
+    .ejercicio .instrucciones,
     .fila {
         margin-left: 0;
     }

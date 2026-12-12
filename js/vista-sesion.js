@@ -19,10 +19,15 @@ function casillas(ejercicio) {
 }
 
 function tarjetaEjercicio(ejercicio, indiceBloque, indiceEjercicio, numero) {
-    const video = datos.buscarEjercicio(ejercicio.ejercicio)?.video;
+    const deCatalogo = datos.buscarEjercicio(ejercicio.ejercicio);
+    const video = deCatalogo?.video;
+    const instrucciones = datos.instruccionesDe(deCatalogo); // siempre las actuales del catálogo
     const hecha = ejercicio.hechas.every(Boolean);
     const descanso = ejercicio.descanso ? `<span>Descanso ${ejercicio.descanso} s</span>` : '';
     const nota = ejercicio.nota ? `<p class="nota">${esc(ejercicio.nota)}</p>` : '';
+    const guia = instrucciones
+        ? `<details class="instrucciones"><summary>Instrucciones</summary><p>${esc(instrucciones)}</p></details>`
+        : '';
     const enlace = video
         ? `<a class="btn-video" href="${esc(video)}" target="_blank" rel="noopener">▶ Ver vídeo</a>`
         : '';
@@ -31,9 +36,10 @@ function tarjetaEjercicio(ejercicio, indiceBloque, indiceEjercicio, numero) {
         `<div class="cabecera"><span class="num">${numero}</span><h4>${esc(ejercicio.nombre)}</h4></div>` +
         `<div class="meta"><span>${ejercicio.series} × ${esc(ejercicio.reps)}</span>${descanso}</div>` +
         nota +
+        guia +
         `<div class="fila"><div class="casillas">${casillas(ejercicio)}</div>${enlace}</div>` +
         `<input class="carga" type="text" placeholder="Carga / goma" value="${esc(ejercicio.carga)}">` +
-        `<input class="comentario" type="text" placeholder="Comentario del ejercicio" value="${esc(ejercicio.comentario)}">` +
+        `<input class="comentario" type="text" placeholder="Comentario del ejercicio" aria-label="Comentario del ejercicio" value="${esc(ejercicio.comentario)}">` +
         `</article>`
     );
 }

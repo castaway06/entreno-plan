@@ -28,11 +28,11 @@ export function nombreDeEjercicioEnUso(nombre, exceptoId = null) {
     );
 }
 
-export function crearEjercicio({ nombre, video, notas }) {
+export function crearEjercicio({ nombre, video, instrucciones }) {
     let creado = null;
     datos.modificarCatalogo((catalogo) => {
         const id = idLibre(hacerSlug(nombre), catalogo.ejercicios, catalogo.eliminados);
-        creado = { id, nombre, video, notas, archivado: false, mod: ahora() };
+        creado = { id, nombre, video, instrucciones, archivado: false, mod: ahora() };
         catalogo.ejercicios.push(creado);
     });
     return creado;
@@ -40,7 +40,13 @@ export function crearEjercicio({ nombre, video, notas }) {
 
 export function editarEjercicio(id, campos) {
     datos.modificarCatalogo(() => {
-        Object.assign(datos.buscarEjercicio(id), campos, { mod: ahora() });
+        const ejercicio = datos.buscarEjercicio(id);
+        if ('notas' in ejercicio) {
+            // `notas` era el nombre antiguo de `instrucciones`: se conserva el texto
+            ejercicio.instrucciones ??= ejercicio.notas;
+            delete ejercicio.notas;
+        }
+        Object.assign(ejercicio, campos, { mod: ahora() });
     });
 }
 
